@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Access Control Panel{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2>Bem-vindo, {{ user.first_name|default:user.username }}! 👋</h2>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+    <!-- Card: Informações do Usuário -->
+    <div class="card">
+        <h3>📋 Informações do Usuário</h3>
+        <div style="margin-top: 1rem;">
+            <p><strong>Usuário:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Nome Completo:</strong> {{ user.get_full_name|default:"Não informado" }}</p>
+            <p><strong>Papel (Role):</strong> 
+                {% if user.role %}
+                    <span style="background-color: #1e3a5f; color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: bold;">
+                        {{ user.role.get_name_display }}
+                    </span>
+                {% else %}
+                    <span style="color: #999;">Sem role atribuída</span>
+                {% endif %}
+            </p>
+            <p><strong>Email Verificado:</strong> 
+                {% if user.is_email_verified %}
+                    <span style="color: green;">✅ Sim</span>
+                {% else %}
+                    <span style="color: red;">❌ Não</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Card: Status de Login -->
+    <div class="card">
+        <h3>🔐 Status de Segurança</h3>
+        <div style="margin-top: 1rem;">
+            <p><strong>Último Login:</strong> 
+                {% if user.last_login_at %}
+                    {{ user.last_login_at|date:"d/m/Y H:i" }}
+                {% else %}
+                    Este é seu primeiro login
+                {% endif %}
+            </p>
+            <p><strong>Conta Ativa:</strong> 
+                {% if user.is_active %}
+                    <span style="color: green;">✅ Sim</span>
+                {% else %}
+                    <span style="color: red;">❌ Desativada</span>
+                {% endif %}
+            </p>
+            <p><strong>Superuser:</strong>
+                {% if user.is_superuser %}
+                    <span style="color: #ff6b6b;">🔴 Sim (Admin Total)</span>
+                {% else %}
+                    <span style="color: green;">✅ Não (Usuário Regular)</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Card: Ações -->
+    <div class="card">
+        <h3>⚙️ Ações</h3>
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'logout' %}" style="display: inline-block; background-color: #dc3545; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; font-weight: bold; transition: background-color 0.3s;" 
+               onmouseover="this.style.backgroundColor='#c82333'"
+               onmouseout="this.style.backgroundColor='#dc3545'">
+                Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Seção: Próximos Passos (só mostra se não tem role) -->
+{% if not user.role %}
+    <div class="card" style="background-color: #fff3cd; border-left: 4px solid #ffc107;">
+        <h3>⚠️ Atenção</h3>
+        <p>Sua conta não tem uma Role atribuída. Entre em contato com um administrador para ativar sua conta.</p>
+    </div>
+{% endif %}
+
+<!-- Seção: Informações sobre Roles (educacional) -->
+<div class="card" style="margin-top: 2rem; background-color: #e7f3ff; border-left: 4px solid #2196F3;">
+    <h3>ℹ️ Sobre Roles no Sistema</h3>
+    <div style="margin-top: 1rem;">
+        <p><strong>🔴 Admin:</strong> Acesso total ao sistema. Pode gerenciar usuários, roles e permissões.</p>
+        <p><strong>🟡 Manager:</strong> Pode gerenciar usuários e visualizar relatórios, mas não pode alterar roles.</p>
+        <p><strong>🟢 User:</strong> Acesso limitado. Pode visualizar seus dados e fazer ações básicas.</p>
+    </div>
+</div>
+
+<!-- Script: Atualizar last_login_at -->
+<script>
+    // Quando o usuário entra no dashboard, atualizar o último login
+    // Isso será implementado depois com uma view específica
+</script>
+
+{% endblock %}
