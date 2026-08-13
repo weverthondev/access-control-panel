@@ -3,6 +3,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from apps.access_logs.models import LoginAttempt
+from apps.permissions.decorators import admin_only, manager_or_admin, role_required_multiple
+
 
 @require_http_methods(["GET", "POST"])
 def login_view(request):
@@ -85,3 +87,45 @@ def get_client_ip(request):
     else:
         ip = request.META.get('REMOTE_ADDR')
     return ip
+
+
+@admin_only
+def admin_panel(request):
+    """
+    Painel exclusivo para administradores.
+    """
+    context = {
+        'user': request.user,
+        'message': 'Bem-vindo ao painel administrativo!'
+    }
+    return render(request, 'admin_panel.html', context)
+
+
+@manager_or_admin
+def gerenciar_usuarios(request):
+    """
+    Gerenciar usuários (Manager e Admin podem acessar).
+    """
+    from apps.users.models import CustomUser
+    users = CustomUser.objects.all()
+    
+    context = {
+        'user': request.user,
+        'users': users,
+    }
+    return render(request, 'manage_users.html', context)
+
+
+@role_required_multiple('admin', 'manager')
+def visualizar_logs(request):
+    """
+    Visualizar logs de login (Admin e Manager podem acessar).
+    """
+    from apps.access_logs.models import LoginAttempt
+    logs = LoginAttempt.objects.all()[:50]  # Últimos 50 logs
+    
+    context = {
+        'user': request.user,
+        'logs': logs,
+    }
+    return render(request, 'view_logs.html', context)

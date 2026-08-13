@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Admin - Access Control Panel{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2>🔴 Painel Administrativo</h2>
+    <p style="color: #666; margin-top: 0.5rem;">Bem-vindo ao painel exclusivo de administradores</p>
+</div>
+
+<div class="card">
+    <h3>⚡ Funcionalidades do Admin</h3>
+    <ul style="margin-top: 1rem; line-height: 1.8;">
+        <li>✅ Gerenciar usuários (criar, editar, deletar)</li>
+        <li>✅ Atribuir e modificar roles</li>
+        <li>✅ Gerenciar permissões</li>
+        <li>✅ Visualizar todos os logs de login</li>
+        <li>✅ Acessar painel de administração</li>
+        <li>✅ Deletar contas de usuários</li>
+    </ul>
+</div>
+
+<div class="card" style="background-color: #e7f3ff; border-left: 4px solid #2196F3;">
+    <h3>ℹ️ Seu Acesso</h3>
+    <p>Você está logado como <strong>{{ user.username }}</strong> com a role <strong>{{ user.role.get_name_display }}</strong></p>
+    <p style="margin-top: 1rem;">
+        <a href="{% url 'gerenciar_usuarios' %}" style="display: inline-block; background-color: #2196F3; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; font-weight: bold;">
+            → Gerenciar Usuários
+        </a>
+        <a href="{% url 'visualizar_logs' %}" style="display: inline-block; background-color: #2196F3; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; font-weight: bold; margin-left: 1rem;">
+            → Visualizar Logs
+        </a>
+    </p>
+</div>
+
+{% endblock %}
